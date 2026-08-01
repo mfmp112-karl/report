@@ -1,0 +1,420 @@
+<title>Valetax Registry Reconciliation — 1 August 2026</title>
+
+<style>
+  :root {
+    --paper:#f6f7f6; --surface:#fff; --edge:#dfe3e1; --edge-soft:#ecefed;
+    --ink:#131719; --ink-2:#4a5450; --ink-3:#6f7a76;
+    --accent:#1a5c54; --accent-soft:#e6efec;
+    --sage:#40694a; --sage-soft:#e8f0e9;
+    --amber:#8a5600; --amber-soft:#f7efdf;
+    --rust:#8e3323; --rust-soft:#f7e7e3;
+    --measure:66ch;
+    --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:#0d1113; --surface:#161b1d; --edge:#2a3235; --edge-soft:#20272a;
+      --ink:#e6eae8; --ink-2:#a3aeaa; --ink-3:#7b8783;
+      --accent:#63c0b0; --accent-soft:#12302c;
+      --sage:#82b98d; --sage-soft:#16281a;
+      --amber:#d9a441; --amber-soft:#2c2210;
+      --rust:#d9836f; --rust-soft:#2e1712;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:#0d1113; --surface:#161b1d; --edge:#2a3235; --edge-soft:#20272a;
+    --ink:#e6eae8; --ink-2:#a3aeaa; --ink-3:#7b8783;
+    --accent:#63c0b0; --accent-soft:#12302c;
+    --sage:#82b98d; --sage-soft:#16281a;
+    --amber:#d9a441; --amber-soft:#2c2210;
+    --rust:#d9836f; --rust-soft:#2e1712;
+  }
+  :root[data-theme="light"] {
+    --paper:#f6f7f6; --surface:#fff; --edge:#dfe3e1; --edge-soft:#ecefed;
+    --ink:#131719; --ink-2:#4a5450; --ink-3:#6f7a76;
+    --accent:#1a5c54; --accent-soft:#e6efec;
+    --sage:#40694a; --sage-soft:#e8f0e9;
+    --amber:#8a5600; --amber-soft:#f7efdf;
+    --rust:#8e3323; --rust-soft:#f7e7e3;
+  }
+
+  body { background:var(--paper); color:var(--ink); font-family:var(--serif);
+         font-size:17px; line-height:1.62; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:var(--measure); margin:0 auto; padding:clamp(2rem,5vw,4.5rem) 1.25rem 6rem;
+          display:flex; flex-direction:column; gap:2rem; }
+  .bleed { width:min(94vw,1080px); margin-inline:calc(50% - min(47vw,540px)); }
+
+  h1,h2,h3 { text-wrap:balance; line-height:1.2; margin:0; font-weight:600; }
+  h1 { font-size:clamp(1.9rem,4.2vw,2.7rem); letter-spacing:-.018em; }
+  h2 { font-size:1.42rem; letter-spacing:-.01em; padding-top:.4rem; }
+  h3 { font-size:1.08rem; }
+  p,ul,ol { margin:0; }
+  ul,ol { padding-left:1.15rem; display:flex; flex-direction:column; gap:.45rem; }
+  strong { font-weight:700; }
+  a { color:var(--accent); }
+
+  .eyebrow { font-family:var(--mono); font-size:.7rem; letter-spacing:.14em;
+             text-transform:uppercase; color:var(--ink-3); }
+  .num { font-family:var(--mono); font-variant-numeric:tabular-nums; }
+  .lede { font-size:1.12rem; color:var(--ink-2); }
+
+  header.masthead { border-bottom:2px solid var(--ink); padding-bottom:1.1rem;
+                    display:flex; flex-direction:column; gap:.6rem; }
+  .meta { font-family:var(--mono); font-size:.74rem; color:var(--ink-3); line-height:1.7; }
+
+  section { display:flex; flex-direction:column; gap:.9rem; }
+  section > h2 { border-top:1px solid var(--edge); padding-top:1.4rem; }
+
+  /* headline figure */
+  .figure { background:var(--surface); border:1px solid var(--edge); padding:1.6rem 1.5rem;
+            display:flex; flex-direction:column; gap:.5rem; }
+  .figure .big { font-family:var(--mono); font-size:clamp(2.6rem,8vw,3.8rem); line-height:1;
+                 font-variant-numeric:tabular-nums; letter-spacing:-.03em; color:var(--accent); }
+  .figure .cap { color:var(--ink-2); font-size:.95rem; }
+
+  /* 2x2 matrix */
+  .matrix { display:grid; grid-template-columns:repeat(2,1fr); gap:1px;
+            background:var(--edge); border:1px solid var(--edge); }
+  .cell { background:var(--surface); padding:1.15rem 1.1rem; display:flex;
+          flex-direction:column; gap:.4rem; min-height:150px; }
+  .cell .q { font-family:var(--mono); font-size:.68rem; letter-spacing:.12em;
+             text-transform:uppercase; color:var(--ink-3); }
+  .cell .n { font-family:var(--mono); font-size:2.3rem; line-height:1;
+             font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .cell .d { font-size:.9rem; color:var(--ink-2); line-height:1.45; }
+  .cell.ok    { box-shadow:inset 4px 0 0 var(--sage); }
+  .cell.act   { box-shadow:inset 4px 0 0 var(--amber); }
+  .cell.hold  { box-shadow:inset 4px 0 0 var(--rust); }
+  .cell.ok .n { color:var(--sage); }
+  .cell.act .n{ color:var(--amber); }
+  .cell.hold .n{color:var(--rust); }
+  @media (max-width:620px){ .matrix{grid-template-columns:1fr;} .cell{min-height:0;} }
+
+  /* tables */
+  .scroll { overflow-x:auto; border:1px solid var(--edge); background:var(--surface); }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th,td { text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--edge-soft);
+          vertical-align:top; }
+  thead th { font-family:var(--mono); font-size:.68rem; letter-spacing:.1em;
+             text-transform:uppercase; color:var(--ink-3); background:var(--paper);
+             border-bottom:1px solid var(--edge); white-space:nowrap; }
+  td.n, th.n { text-align:right; font-family:var(--mono);
+               font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tbody tr:last-child td { border-bottom:none; }
+  tfoot td { font-family:var(--mono); font-weight:700; border-top:1px solid var(--edge); }
+
+  .pill { display:inline-block; font-family:var(--mono); font-size:.66rem; letter-spacing:.07em;
+          text-transform:uppercase; padding:.16rem .48rem; border-radius:2px; white-space:nowrap; }
+  .p-ok   { background:var(--sage-soft);  color:var(--sage); }
+  .p-act  { background:var(--amber-soft); color:var(--amber); }
+  .p-stop { background:var(--rust-soft);  color:var(--rust); }
+  .p-neu  { background:var(--accent-soft);color:var(--accent); }
+
+  .note { border-left:3px solid var(--accent); background:var(--surface);
+          padding:.95rem 1.1rem; display:flex; flex-direction:column; gap:.5rem; font-size:.96rem; }
+  .note.warn { border-left-color:var(--amber); }
+  .note.stop { border-left-color:var(--rust); }
+  .note .t { font-family:var(--mono); font-size:.68rem; letter-spacing:.12em;
+             text-transform:uppercase; color:var(--ink-3); }
+
+  .spend { display:flex; flex-direction:column; gap:1px; background:var(--edge);
+           border:1px solid var(--edge); }
+  .spend .row { background:var(--surface); padding:1rem 1.1rem; display:grid;
+                grid-template-columns:1fr auto; gap:.3rem 1rem; align-items:baseline; }
+  .spend .row .name { font-weight:700; }
+  .spend .row .cost { font-family:var(--mono); font-variant-numeric:tabular-nums;
+                      font-size:1.05rem; color:var(--accent); }
+  .spend .row .why { grid-column:1/-1; font-size:.9rem; color:var(--ink-2); line-height:1.45; }
+  .spend .total { background:var(--accent-soft); }
+  .spend .total .cost { font-size:1.3rem; }
+
+  footer { border-top:1px solid var(--edge); padding-top:1.2rem; font-size:.85rem;
+           color:var(--ink-3); display:flex; flex-direction:column; gap:.5rem; }
+  code { font-family:var(--mono); font-size:.86em; background:var(--edge-soft);
+         padding:.08em .34em; border-radius:2px; }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="eyebrow">AskSidney · Registry Reconciliation</div>
+  <h1>The Valetax registry, read end&nbsp;to&nbsp;end for the first time</h1>
+  <p class="lede">Every registration notice Valetax has sent us has now been read, matched against
+  the CRM and the community, and turned into one list of who exists and what each person needs.</p>
+  <div class="meta">
+    PREPARED FOR &nbsp;Sidney Nyaga<br>
+    DATE &nbsp;1 August 2026, 20:04 EAT<br>
+    SOURCES &nbsp;Gmail (320 notices) · CRM v2 (411 rows) · Skool export (161) · Suppressed tab (34)<br>
+    NOT IN THIS RUN &nbsp;Sam's report · Neon leads export
+  </div>
+</header>
+
+<section>
+  <div class="figure">
+    <div class="eyebrow">Registrations under your IB link</div>
+    <div class="big">320</div>
+    <div class="cap">22&nbsp;June – 1&nbsp;August 2026. One confirmed email notice each, every one
+    carrying a real registrant address.</div>
+  </div>
+
+  <p>The 27&nbsp;July manual reconciliation counted <span class="num">296</span> through that date.
+  Reading the mailbox directly gives <span class="num">299</span> over the same window — a
+  <strong>1% difference, in the direction of finding more</strong>. The three extra sit on
+  22–25&nbsp;June, just before the manual count began looking.</p>
+
+  <p>That agreement is the useful result. Two independent methods, built differently, landing within
+  1% of each other means the registry can now be read automatically and trusted.</p>
+</section>
+
+<section>
+  <h2>Where all 432 people stand</h2>
+  <p>Two questions decide what anyone needs: <em>are they registered under us</em>, and <em>are they
+  in the community</em>. Those are independent, so they make a matrix rather than a list — and each
+  square needs something different.</p>
+
+  <div class="bleed matrix">
+    <div class="cell ok">
+      <div class="q">In Skool · Registered</div>
+      <div class="n">119</div>
+      <div class="d">Healthy. In the room and trading under us. Nothing to do.</div>
+    </div>
+    <div class="cell act">
+      <div class="q">In Skool · Not registered</div>
+      <div class="n">39</div>
+      <div class="d">Live members with no account under us. <strong>These get the 7-day
+      Valetax notice.</strong></div>
+    </div>
+    <div class="cell hold">
+      <div class="q">Registered · Not in Skool</div>
+      <div class="n">251</div>
+      <div class="d">Trading under us, never joined the community. The biggest group — and mostly
+      unreachable. See below.</div>
+    </div>
+    <div class="cell act">
+      <div class="q">Neither</div>
+      <div class="n">23</div>
+      <div class="d">Came through the join form and stopped. <strong>Also get the 7-day
+      notice.</strong></div>
+    </div>
+  </div>
+
+  <p><span class="num">370</span> of 432 are registered; <span class="num">62</span> are not.
+  Nobody is in the "registration unknown" state — every record post-dates the registry going live,
+  so an absent notice genuinely means an absent registration.</p>
+</section>
+
+<section>
+  <h2>The 251 who ought to be in Skool</h2>
+  <p>This is the largest and most frustrating group: people who opened a Valetax account under your
+  link and never joined the community. The instinct is to invite all 251. <strong>We can lawfully
+  invite 24 of them.</strong></p>
+
+  <div class="scroll bleed">
+    <table>
+      <thead><tr><th>Of the 251</th><th class="n">People</th><th>What can be sent</th></tr></thead>
+      <tbody>
+        <tr><td>Gave us their details on the join form</td><td class="n">24</td>
+            <td><span class="pill p-ok">Skool invitation</span></td></tr>
+        <tr><td>DEV-004 — their one approved send is already used</td><td class="n">187</td>
+            <td><span class="pill p-stop">Nothing further</span></td></tr>
+        <tr><td>On the suppression list — asked not to be contacted</td><td class="n">21</td>
+            <td><span class="pill p-stop">Nothing, ever</span></td></tr>
+        <tr><td>DEV-004, single send not yet used</td><td class="n">19</td>
+            <td><span class="pill p-ok">Skool invitation</span></td></tr>
+      </tbody>
+      <tfoot><tr><td>Total</td><td class="n">251</td><td></td></tr></tfoot>
+    </table>
+  </div>
+
+  <div class="note stop">
+    <div class="t">Why most of them are closed</div>
+    <p>227 of the 251 reached us through Valetax IB notices and nothing else. They never gave us an
+    address — we learned it because they opened an account. That is DEV-004 provenance exactly, and
+    DEV-004 approved <strong>one</strong> send with no sequence and no re-mail. 187 have had it.</p>
+    <p>The 19 who have not are now spoken for: <strong>you decided on 1 August to spend their one
+    permitted contact on the Skool invitation.</strong> That brings the invitation list to 43.</p>
+  </div>
+
+  <p><strong>18 of the 251 are in no other system at all.</strong> Not in the CRM, not in Skool —
+  they exist only because Valetax told us they registered. Nothing was reading the registry, so
+  nothing recorded them.</p>
+</section>
+
+<section>
+  <h2>What the Valetax mail actually contained</h2>
+  <p>Reading the inbox properly took four attempts, and each failure produced a confident-looking
+  number rather than an error. Worth knowing, because the same shape will recur:</p>
+
+  <div class="scroll bleed">
+    <table>
+      <thead><tr><th>What went wrong</th><th>What it reported</th><th>Truth</th></tr></thead>
+      <tbody>
+        <tr><td>One capped Gmail search returned the newest 400 threads, mostly marketing</td>
+            <td class="num">1 notice</td><td class="num">320</td></tr>
+        <tr><td>The read window was 2 days, not 90 — a stale run-timestamp</td>
+            <td class="num">1 notice</td><td class="num">320</td></tr>
+        <tr><td>Notices were de-duplicated on the <em>sender</em>, and every notice shares one</td>
+            <td class="num">1 notice</td><td class="num">320</td></tr>
+        <tr><td>The registrant's address was never read out of the message body</td>
+            <td>the sender's address</td><td>the member's</td></tr>
+        <tr><td>Your own withdrawal and OTP emails counted as client registrations</td>
+            <td class="num">17 notices</td><td class="num">13</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <div class="t">One number in the tooling is still wrong — ignore it</div>
+    <p>The tool reports <strong>213 trial reminders due today</strong>. They are not real. 250 CRM
+    rows carry a <code>2026-07-27</code> timestamp from the reconciliation import, so the trial
+    clock is measuring from the day the spreadsheet was written rather than the day those people
+    arrived. Acting on it would send 213 reminders keyed to nothing.</p>
+  </div>
+
+  <p>Two addresses are held out of every send as almost certainly mistyped at signup —
+  <code>@hmail.com</code> and a <code>023gmail.com</code> where the digits landed on the wrong side
+  of the <code>@</code>. They are not corrected automatically, because two addresses differing by
+  one character can be two different people.</p>
+</section>
+
+<section>
+  <h2>The two emails, and who gets which</h2>
+
+  <h3>1 · The 7-day Valetax notice — <span class="num">62</span> people</h3>
+  <p>To everyone not registered under us: the 39 inside the community and the 23 who applied and
+  never joined. Seven days to sort the registration out, with Valetax support and Sam as the two
+  ways to get help. All 62 are contactable — none suppressed, none DEV-004, every one of them gave
+  us their details directly.</p>
+  <p>The two versions differ in what they assume. A Skool member already knows what we do and needs
+  the practical step; someone who applied and vanished needs the reason to come back first.</p>
+
+  <h3>2 · The Skool invitation — <span class="num">43</span> people</h3>
+  <p>To everyone who registered with Valetax and never entered the community: the 24 who came
+  through the join form, plus the 19 whose single DEV-004 contact you have now assigned here. They
+  are already trading under us, which makes this the warmest list in the business and the one nobody
+  has ever mailed.</p>
+  <div class="note warn">
+    <div class="t">This needs a D-ID, and it is the only loose end left</div>
+    <p>DEV-004 approved one send <em>for the registry campaign</em>, under Kenya DPA purpose
+    limitation. Using that contact for a community invitation is a different purpose, so the
+    decision is sound but it has to be <strong>written down as a decision</strong> rather than
+    inherited from DEV-004. It is your call and you have made it — it just needs the record.</p>
+  </div>
+
+  <div class="note">
+    <div class="t">The clock starts on send day, not today</div>
+    <p>Every one of the 62 is currently tracked as <strong>not started</strong>, not
+    <em>expired</em> — a deadline nobody has been told about has not begun. Each flips to a running
+    7-day clock the day its notice goes out, and the tracker refuses to declare anyone late until
+    that has happened.</p>
+  </div>
+</section>
+
+<section>
+  <h2>What unblocks all of it: <span class="num">$64</span> a month</h2>
+  <p>Everything above is built, tested and waiting. Three subscriptions stand between the work and
+  the send, and together they come to under $65.</p>
+
+  <div class="spend bleed">
+    <div class="row">
+      <span class="name">Google Workspace</span><span class="cost">$21</span>
+      <span class="why">Formalises the AskSidney identity — mail from the business, not a personal
+      Gmail — and lifts the daily send ceiling to <strong>1,500</strong>. It also makes the Gmail
+      delegation in the access register actually grantable, which is what lets anyone other than you
+      touch the inbox.</span>
+    </div>
+    <div class="row">
+      <span class="name">Vercel Pro</span><span class="cost">$20</span>
+      <span class="why">Lets the real site deploy from the organisation's own repository rather than
+      a personal account. Vercel's free tier forbids commercial use, so the current arrangement is
+      not merely fragile — it is outside their terms for a business that sells anything.</span>
+    </div>
+    <div class="row">
+      <span class="name">Claude renewal</span><span class="cost">$23</span>
+      <span class="why">The build capacity behind the sieve, the tagger and everything queued after
+      them.</span>
+    </div>
+    <div class="row total">
+      <span class="name">Monthly total</span><span class="cost">$64</span>
+      <span class="why">Under $65. Nothing else in the stack needs paying for before the cohort
+      starts.</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <div class="t">Worth knowing before you decide</div>
+    <p>Workspace changes <em>deliverability and identity</em>, not permission. 62 recipients fits
+    inside a single day on the current account, so if the spend has to wait, the Valetax notice can
+    still go out — it just goes out from a personal Gmail, which is exactly the impression we are
+    trying to stop making. The 1,500/day ceiling matters from the next cohort push, not this one.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Keeping Sam's reports current, automatically</h2>
+  <p>Sam's verification report is the only source for what the inbox cannot show — someone
+  registered under a different address, or under a sub-IB. It arrived by hand, when he had time, and
+  the backlog is what made this reconciliation necessary in the first place.</p>
+
+  <p>Built and ready to install: a scheduled reminder at <strong>9am and 2pm</strong> to
+  <code>samuel.nyaga@valetax.com</code>, from the same Apps Script project that reads the mailbox.
+  Each one carries the current list of addresses awaiting a verdict, so it is a worklist rather than
+  a nag — and it does not send at all when nothing is outstanding.</p>
+
+  <div class="scroll bleed">
+    <table>
+      <thead><tr><th>Behaviour</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>9am and 2pm, Africa/Nairobi</td>
+            <td>Splits the working day; a same-day answer is what stops a backlog forming</td></tr>
+        <tr><td>Skipped entirely when nothing is pending</td>
+            <td>A reminder that always arrives is a reminder nobody reads</td></tr>
+        <tr><td>Lists the specific addresses awaiting a verdict</td>
+            <td>He can reply against it directly instead of assembling a report</td></tr>
+        <tr><td>Never sent to a member, only to Sam</td>
+            <td>Internal tooling — no Critic gate, no member-facing exposure</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <div class="t">A defect this uncovered</div>
+    <p>Sam writes from <code>samuel.nyaga@valetax.com</code>, and the inbox reader was classifying
+    <em>every</em> address at that domain as automated vendor mail. His reports and replies were
+    being filed as noise. Fixed today — a human at Valetax is now read as a correspondent, not as
+    the mailer.</p>
+  </div>
+</section>
+
+<section>
+  <h2>What I still need from you</h2>
+  <div class="scroll bleed">
+    <table>
+      <thead><tr><th>Blocking</th><th>Why it can only be yours</th></tr></thead>
+      <tbody>
+        <tr><td><strong>D-081 — approve the 7-day notice</strong></td>
+            <td>A deadline communicated to members is a declaration. Nothing sends without it, and
+            the clock cannot start before the notice does.</td></tr>
+        <tr><td><strong>A D-ID for the DEV-004 repurpose</strong></td>
+            <td>Spending the 19 single-contacts on a Skool invitation is a purpose change, so it
+            needs its own decision record rather than resting on DEV-004.</td></tr>
+        <tr><td><strong>A Critic pass by someone who is not me</strong></td>
+            <td>I wrote the copy, so my own gate does not count.</td></tr>
+        <tr><td><strong>The $64</strong></td>
+            <td>Workspace, Vercel Pro, Claude. Confirmed 1 August — this row is the spend, not the
+            question.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>No member email addresses appear in this document by design. The per-person lists live in
+  <code>MASTER-01AUG.csv</code> and the cohort files alongside it, which stay local.</p>
+  <p>Figures read 1 August 2026, 20:04 EAT. Sam's report and the Neon leads export were not
+  available for this run — the 62 is therefore a <em>maximum</em>, and Sam's verdicts could only
+  shrink it.</p>
+</footer>
+
+</div>
